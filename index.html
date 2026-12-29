@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Search — Indian Corporate Directory Lookup</title>
+  <meta
+    name="description"
+    content="Fast, offline-ready search across 600 sample Indian companies by current name, former name, or company number (CIN) with autocomplete, typo-tolerant ranking, filters, and dark mode."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='%23eff6ff'/%3E%3Cpath d='M7 9h6M7 13h4'/%3E%3Ccircle cx='16.5' cy='13.5' r='2.5'/%3E%3Cpath d='m18.3 15.3 1.7 1.7'/%3E%3C/svg%3E"
+  />
+  <!-- Apply saved or preferred colour theme before first paint (zero external requests) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("company-search-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (!saved && prefersDark)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (_e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#search-input">Skip to search</a>
+
+  <div class="page-shell">
+    <!-- Rich Fintech Gradient Hero Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="hero-top-row">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="M7 9h6"></path>
+                <path d="M7 13h4"></path>
+                <circle cx="16.5" cy="13.5" r="2.5"></circle>
+                <path d="M18.3 15.3 20 17"></path>
+              </svg>
+            </div>
+            <div class="brand-copy">
+              <h1>Company Search</h1>
+              <p class="tagline">
+                Look up Indian companies by current name, former name, or CIN — instant, typo-tolerant, and offline-ready.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="theme-toggle"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+            title="Toggle light/dark mode"
+          >
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span class="theme-toggle-label" id="theme-toggle-label">Dark</span>
+          </button>
+        </div>
+
+        <!-- Live dataset stats populated directly from companies.csv -->
+        <div class="hero-stats" id="hero-stats" aria-label="Directory summary statistics">
+          <div class="stat-pill">
+            <span class="stat-value" id="stat-total">—</span>
+            <span class="stat-label">Companies</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-value" id="stat-active">—</span>
+            <span class="stat-label">Active</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-value" id="stat-states">—</span>
+            <span class="stat-label">States</span>
+          </div>
+          <span class="stat-note">Sample dataset · 100% local</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Floating Search & Filter Panel -->
+      <section class="search-panel" aria-label="Search and filter companies">
+        <form id="search-form" role="search" novalidate>
+          <div class="search-field-group">
+            <label for="search-input" class="visually-hidden">
+              Search by company name, former name, or company number (CIN)
+            </label>
+            <div class="search-combobox" id="search-combobox">
+              <div class="search-input-wrap">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-3.5-3.5"></path>
+                </svg>
+                <input
+                  type="text"
+                  id="search-input"
+                  name="q"
+                  class="search-input"
+                  placeholder="Search name, former name, or CIN (e.g. Chandika Textiles)"
+                  autocomplete="off"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="autocomplete-list"
+                  aria-describedby="search-hint"
+                />
+                <button
+                  type="button"
+                  id="clear-search-btn"
+                  class="clear-btn"
+                  aria-label="Clear search query"
+                  hidden
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18"></path>
+                    <path d="m6 6 12 12"></path>
+                  </svg>
+                </button>
+                <kbd class="kbd-hint" id="search-kbd" aria-hidden="true">/</kbd>
+              </div>
+
+              <!-- Live Autocomplete Dropdown -->
+              <ul
+                id="autocomplete-list"
+                class="autocomplete-list"
+                role="listbox"
+                aria-label="Suggested companies"
+                hidden
+              ></ul>
+            </div>
+
+            <p class="search-hint" id="search-hint">
+              Handles typos, former names, partial CINs, and ignores filler words like <em>Private Limited</em>, <em>Pvt Ltd</em>, and <em>India</em>.<span class="search-kbd-summary"> Press <kbd>/</kbd> to focus, <kbd>↑↓</kbd> in suggestions, <kbd>Esc</kbd> to close or clear, <kbd>Tab</kbd> to navigate.</span>
+            </p>
+          </div>
+
+          <!-- Recent Searches Row (saved in localStorage) -->
+          <div id="recent-searches-bar" class="recent-searches-bar" hidden>
+            <div class="recent-left">
+              <span class="recent-label">Recent:</span>
+              <div id="recent-searches-list" class="recent-list" role="group" aria-label="Recent searches"></div>
+            </div>
+            <button type="button" id="clear-recent-btn" class="recent-clear-btn">Clear</button>
+          </div>
+
+          <!-- Inline warning shown only for very long inputs -->
+          <p class="input-notice" id="input-notice" role="status" aria-live="polite" hidden></p>
+
+          <!-- Quick Status Filter Chips with Live Counts -->
+          <div class="status-chips-row" role="group" aria-label="Quick status filters">
+            <button type="button" class="status-chip is-active" data-status="" aria-pressed="true">
+              <span class="sc-label">All</span>
+              <span class="sc-count" id="chip-count-all">0</span>
+            </button>
+            <button type="button" class="status-chip" data-status="Active" aria-pressed="false">
+              <span class="sc-dot dot-active" aria-hidden="true"></span>
+              <span class="sc-label">Active</span>
+              <span class="sc-count" id="chip-count-active">0</span>
+            </button>
+            <button type="button" class="status-chip" data-status="Strike Off" aria-pressed="false">
+              <span class="sc-dot dot-strike-off" aria-hidden="true"></span>
+              <span class="sc-label">Strike Off</span>
+              <span class="sc-count" id="chip-count-strike-off">0</span>
+            </button>
+            <button type="button" class="status-chip" data-status="Amalgamated" aria-pressed="false">
+              <span class="sc-dot dot-amalgamated" aria-hidden="true"></span>
+              <span class="sc-label">Amalgamated</span>
+              <span class="sc-count" id="chip-count-amalgamated">0</span>
+            </button>
+            <button type="button" class="status-chip" data-status="Under Liquidation" aria-pressed="false">
+              <span class="sc-dot dot-under-liquidation" aria-hidden="true"></span>
+              <span class="sc-label">Under Liquidation</span>
+              <span class="sc-count" id="chip-count-under-liquidation">0</span>
+            </button>
+          </div>
+
+          <!-- Dropdown Filters, Sort & Reset Row -->
+          <div class="filters-row">
+            <div class="filter-group">
+              <label for="state-filter" class="filter-label">State</label>
+              <div class="select-wrap">
+                <select id="state-filter" class="filter-select">
+                  <option value="">All states</option>
+                </select>
+                <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label for="status-filter" class="filter-label">Status</label>
+              <div class="select-wrap">
+                <select id="status-filter" class="filter-select">
+                  <option value="">All statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Strike Off">Strike Off</option>
+                  <option value="Amalgamated">Amalgamated</option>
+                  <option value="Under Liquidation">Under Liquidation</option>
+                </select>
+                <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label for="sort-select" class="filter-label">Sort by</label>
+              <div class="select-wrap">
+                <select id="sort-select" class="filter-select">
+                  <option value="best">Best match</option>
+                  <option value="name-asc">Name A–Z</option>
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                  <option value="capital-desc">Highest capital</option>
+                </select>
+                <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="filter-actions">
+              <button type="button" id="reset-filters-btn" class="btn-secondary" disabled>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Live Results Status Bar -->
+      <div class="results-toolbar" id="results-toolbar" hidden>
+        <p class="results-count" id="results-count"></p>
+        <p class="ranking-legend" id="ranking-legend">
+          Ranked: Exact &gt; Starts with &gt; Contains &gt; Similar spelling
+        </p>
+      </div>
+
+      <!-- Dedicated polite live region for settled result-count announcements -->
+      <div id="sr-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Starting State (Empty Search & No Active Filters) -->
+      <section class="state-card empty-start" id="start-state" aria-labelledby="start-heading">
+        <div class="start-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l7-4 7 4v14"></path>
+            <path d="M9 10h1"></path>
+            <path d="M14 10h1"></path>
+            <path d="M9 14h1"></path>
+            <path d="M14 14h1"></path>
+          </svg>
+        </div>
+        <h2 id="start-heading">Explore the company directory</h2>
+        <p class="state-description">
+          Type a name, former name, or CIN above — or jump right in with a sample search:
+        </p>
+
+        <div class="example-grid" role="group" aria-label="Example searches">
+          <button type="button" class="example-chip" data-query="Chandika Textiles">
+            <span class="chip-type">Company name</span>
+            <span class="chip-value">Chandika Textiles</span>
+          </button>
+          <button type="button" class="example-chip" data-query="Everline Foods Pvt Ltd">
+            <span class="chip-type">Former name</span>
+            <span class="chip-value">Everline Foods Pvt Ltd</span>
+          </button>
+          <button type="button" class="example-chip" data-query="UP2023">
+            <span class="chip-type">Partial CIN</span>
+            <span class="chip-value chip-mono">UP2023</span>
+          </button>
+          <button type="button" class="example-chip" data-query="Chndika Textles">
+            <span class="chip-type">With typo (fuzzy)</span>
+            <span class="chip-value">Chndika Textles</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- No Match / Error State -->
+      <section class="state-card no-results" id="no-results-state" hidden aria-labelledby="no-results-heading">
+        <div class="no-results-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+            <path d="M8.5 8.5l5 5"></path>
+            <path d="M13.5 8.5l-5 5"></path>
+          </svg>
+        </div>
+        <h2 id="no-results-heading">No matching companies found</h2>
+        <p class="state-description" id="no-results-message"></p>
+
+        <div id="filter-relax-box" class="filter-relax-box" hidden>
+          <p id="filter-relax-text"></p>
+          <button type="button" id="relax-filters-btn" class="btn-primary-inline">
+            Remove filters &amp; show results
+          </button>
+        </div>
+
+        <ul class="suggestions-tips">
+          <li>Check for extra characters or spelling errors</li>
+          <li>Try searching only the first word of the company name</li>
+          <li>Clear State or Status filters to widen your search</li>
+        </ul>
+
+        <div id="did-you-mean-wrap" class="did-you-mean-wrap" hidden>
+          <p class="did-you-mean-label" id="did-you-mean-label">Did you mean?</p>
+          <div id="did-you-mean-list" class="did-you-mean-list"></div>
+        </div>
+      </section>
+
+      <!-- Data Load Error State -->
+      <section class="state-card error-state" id="error-state" hidden role="alert">
+        <h2>Unable to load company data</h2>
+        <p class="state-description" id="error-message">
+          Something went wrong while parsing the dataset. Please reload the page.
+        </p>
+      </section>
+
+      <!-- Results List -->
+      <section id="results-section" aria-label="Search results" hidden>
+        <div id="results-list" class="results-list"></div>
+        <div class="load-more-wrap" id="load-more-wrap" hidden>
+          <button type="button" id="load-more-btn" class="btn-secondary btn-load-more"></button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          <strong>Note:</strong> This directory uses a synthetic sample dataset of 600 companies for demonstration purposes and does not reflect live government filings.
+        </p>
+        <p class="footer-sub">
+          Runs 100% locally in your browser · No external API calls · No sign-in · No tracking
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Company Detail Modal / Drawer -->
+  <div id="detail-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      id="detail-modal"
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-title"
+    >
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div id="detail-avatar" class="company-avatar avatar-lg" aria-hidden="true"></div>
+          <div class="modal-heading-copy">
+            <h2 id="detail-title" class="modal-title"></h2>
+            <div id="detail-badges" class="modal-badges"></div>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="detail-close-btn"
+          class="modal-close-btn"
+          aria-label="Close company details"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="detail-formerly" class="detail-formerly" hidden>
+          <span class="detail-formerly-label">Formerly known as</span>
+          <span id="detail-formerly-value" class="detail-formerly-value"></span>
+        </div>
+
+        <dl id="detail-fields" class="detail-grid"></dl>
+
+        <div id="detail-similar-wrap" class="detail-similar-wrap" hidden>
+          <div class="detail-similar-header">
+            <h3 id="detail-similar-heading" class="detail-similar-heading">Similar companies</h3>
+            <button type="button" id="detail-search-similar-btn" class="link-btn"></button>
+          </div>
+          <div id="detail-similar-list" class="detail-similar-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast for copy-CIN confirmation -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

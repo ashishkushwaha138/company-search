@@ -1198,12 +1198,8 @@
 
     /* -- Theme Toggle -- */
     function applyTheme(theme) {
-      const isDark = theme === "dark";
-      if (isDark) {
-        document.documentElement.setAttribute("data-theme", "dark");
-      } else {
-        document.documentElement.removeAttribute("data-theme");
-      }
+      const isDark = theme !== "light"; // dark modern look is the default
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
       els.themeToggleBtn.setAttribute("aria-pressed", String(isDark));
       els.themeToggleBtn.setAttribute(
         "aria-label",
@@ -1213,10 +1209,10 @@
     }
 
     function initTheme() {
-      const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
       applyTheme(current);
       els.themeToggleBtn.addEventListener("click", () => {
-        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
         applyTheme(next);
         safeStorageSet(THEME_STORAGE_KEY, next);
       });

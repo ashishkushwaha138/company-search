@@ -1,5 +1,7 @@
 # Company Search
 
+> **Dark modern redesign (29 Dec 2026):** Ashish chose "Dark modern look — dark theme, glow, animations" over the earlier light fintech look. Dark is now the default theme (deep dark background, indigo/sky glow accents, glassy cards, staggered entrance animations, hover lift + glow); the theme toggle still switches to the original light palette. Only the visual layer changed — search, filters, autocomplete, detail panel and all other functionality are untouched. Verified stats from `companies.csv`: **600 companies, 339 Active, 10 states**.
+
 A modern, zero-dependency **Company Search** web app built in vanilla HTML, CSS, and JavaScript. It searches a directory of 600 Indian companies by **current name**, **former name (`old_name`)**, and **company number (CIN)** — with live autocomplete, typo tolerance, quick status chips, sorting, recent searches, a company detail modal with similar companies, and a persistent dark mode.
 
 There is **no framework, no build step, no external API call, no external font/image request, no sign-in, and no tracking**. Everything runs locally in the browser and deploys directly to GitHub Pages.

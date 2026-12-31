@@ -142,3 +142,21 @@ Use these verified searches (all matching real rows in `companies.csv`) to recor
 ## Dataset Note
 
 `companies.csv` is a **synthetic sample dataset** of 600 companies for demonstration and does not reflect live government filings.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Server-side search API for lakh-scale real company data
+- [ ] Hindi (Devanagari) name search with transliteration
+- [ ] Export results to CSV / shareable search links
+- [ ] Company comparison view for same-name companies
+
+## 👨‍💻 Author
+
+**Ashish Kushwaha** — BCA in AI & ML, Lamrin Tech Skills University, Punjab
+[GitHub](https://github.com/ashishkushwaha138) · [LinkedIn](https://www.linkedin.com/in/ashish138)
+
+## 📄 License
+
+MIT — free to use, learn from and build upon. Dataset is synthetic sample data for demonstration.

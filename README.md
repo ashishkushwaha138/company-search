@@ -1,10 +1,58 @@
-# Company Search
+# 🔍 Company Search — Indian Corporate Directory Lookup
 
-> **Dark modern redesign (29 Dec 2026):** Ashish chose "Dark modern look — dark theme, glow, animations" over the earlier light fintech look. Dark is now the default theme (deep dark background, indigo/sky glow accents, glassy cards, staggered entrance animations, hover lift + glow); the theme toggle still switches to the original light palette. Only the visual layer changed — search, filters, autocomplete, detail panel and all other functionality are untouched. Verified stats from `companies.csv`: **600 companies, 339 Active, 10 states**.
+### 🌐 Live Demo: **[ashishkushwaha138.github.io/company-search](https://ashishkushwaha138.github.io/company-search/)**
 
-A modern, zero-dependency **Company Search** web app built in vanilla HTML, CSS, and JavaScript. It searches a directory of 600 Indian companies by **current name**, **former name (`old_name`)**, and **company number (CIN)** — with live autocomplete, typo tolerance, quick status chips, sorting, recent searches, a company detail modal with similar companies, and a persistent dark mode.
+![HTML5](https://img.shields.io/badge/HTML5-vanilla-orange) ![CSS3](https://img.shields.io/badge/CSS3-dark%20%2F%20light-blue) ![JavaScript](https://img.shields.io/badge/JavaScript-zero--dependency-yellow) ![GitHub Pages](https://img.shields.io/badge/deployed-GitHub%20Pages-green)
 
-There is **no framework, no build step, no external API call, no external font/image request, no sign-in, and no tracking**. Everything runs locally in the browser and deploys directly to GitHub Pages.
+A fast, typo-tolerant search engine for a directory of **600 Indian companies** — search by **current name**, **former name**, or **company number (CIN)**, even with spelling mistakes. Built with zero dependencies: no framework, no build step, no API calls. Everything runs in the browser.
+
+**Dataset at a glance:** 600 companies · 339 Active · 10 states · 308 companies share an exact name with another company, so every result card clearly shows CIN, state, status, incorporation date and paid-up capital to tell look-alikes apart.
+
+---
+
+## 💼 Internship Project
+
+This project was built by **[Ashish Kushwaha](https://github.com/ashishkushwaha138)** (BCA in AI & ML, Lamrin Tech Skills University, Punjab) for the **AI Builder Internship project round at [FileSure India](https://careers.filesure.in)** — a remote, paid internship where candidates build a real product in ~3 hours using AI tools, and are assessed on AI steering, system architecture, functionality, presentation and design.
+
+**The brief:** build a publicly deployed company-search page over a supplied list of 600 companies that handles misspelled names, former names and near-duplicate companies, with state/status filters, a clear no-match state, and graceful handling of empty, symbol, Hindi and very long input — on phone and laptop.
+
+**How it was built:** AI-assisted development with human steering at every step. Real examples of steering in this repo: catching a short-query bug where searching `R` returned 591 results and fixing the matching rule to return 26; rejecting a plain first UI and directing a premium redesign with autocomplete, detail panel and dark mode; choosing the dark modern look from design options. The full, unedited AI conversations are in the [`ai-chats/`](ai-chats/) folder.
+
+**Submitted:** 31 December 2026 · **Live page:** https://ashishkushwaha138.github.io/company-search/
+
+---
+
+## ✨ Highlights
+
+- **Typo-tolerant fuzzy search** — `Chndika Textles` still finds Chandika Textiles (Damerau-Levenshtein matching)
+- **Former-name search** — `Everline Foods` finds Quillon Agro, with a "Formerly:" callout
+- **CIN lookup** — full, partial (`UP2023`) and lowercase company numbers all work
+- **Duplicate-safe results** — identical names distinguished by CIN, state, status, date and capital
+- **Live autocomplete**, quick status chips, state/status filters, 5 sort options, recent searches
+- **Company detail modal** with similar companies, dark/light themes, full keyboard support
+- **Honest no-match state** — `Reliance Industries` returns 0 with guidance, never a fake result
+- **Works offline** and straight from `file://`, responsive from 320px to desktop
+
+## 🛠️ Tech Stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Frontend | Vanilla HTML, CSS, JavaScript | Zero dependencies, instant load, runs anywhere |
+| Data | `companies.csv` parsed in-browser (RFC 4180 parser + embedded fallback) | No backend needed for 600 rows |
+| Search | Normalization + tiered ranking + Damerau-Levenshtein fuzzy matching | Exact → starts-with → contains → similar spelling |
+| Hosting | GitHub Pages | Free, public, no sign-in |
+| Built with | Google Antigravity + Muse (AI-assisted, human-steered) | See [`ai-chats/`](ai-chats/) for full transcripts |
+
+## ▶️ Try These Searches
+
+| Search | What it shows |
+| --- | --- |
+| `R` | 26 prefix matches (the fixed short-query bug — was 591) |
+| `Chandika Textiles Private Limited` | 5 same-name companies, told apart by CIN/state/status |
+| `Chndika Textles` | Typo tolerance |
+| `Everline Foods` | Former-name match → Quillon Agro |
+| `UP2023` | Partial CIN match |
+| `Reliance Industries` | Honest 0-result state |
 
 ---
 
